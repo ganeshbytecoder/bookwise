@@ -85,9 +85,10 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
     setIsAiResponding(true);
 
     const history = newMessages.map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
+        role: m.role,
+        content: m.content,
+        isUser: m.role === 'user',
+      }));
 
     try {
       const { aiResponse } = await sendMessageAction({

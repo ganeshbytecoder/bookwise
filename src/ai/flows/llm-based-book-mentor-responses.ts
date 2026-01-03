@@ -13,7 +13,6 @@ import {googleAI} from '@genkit-ai/google-genai';
 type Message = {
   role: 'user' | 'ai';
   content: string;
-  isUser: boolean;
 };
 
 export type LLMBasedBookMentorInput = {
@@ -37,9 +36,8 @@ const LLMBasedBookMentorInputSchema = z.object({
   messageHistory: z
     .array(
       z.object({
-        role: z.enum(['user', 'ai']),
+        role: z.string(),
         content: z.string(),
-        isUser: z.boolean(),
       })
     )
     .describe('The message history of the chat interface.'),
@@ -65,7 +63,7 @@ Chapter Focus: {{{chapterTitle}}}
 
 Conversation History:
 {{#each messageHistory}}
-{{#if this.isUser}}
+{{#if (eq this.role "user")}}
 User: {{{this.content}}}
 {{else}}
 AI: {{{this.content}}}

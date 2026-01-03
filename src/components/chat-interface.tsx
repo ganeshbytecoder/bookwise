@@ -84,18 +84,12 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
     setInput('');
     setIsAiResponding(true);
 
-    const history = newMessages.map((m) => ({
-        role: m.role,
-        content: m.content,
-        isUser: m.role === 'user',
-      }));
-
     try {
       const { aiResponse } = await sendMessageAction({
         bookTitle: book.title,
         chapterTitle: chapter?.title,
         userMessage: userMessage,
-        messageHistory: history.map(m => ({role: m.role, content: m.content, isUser: m.isUser})),
+        messageHistory: newMessages,
       });
       setMessages((prev) => [...prev, { role: 'ai', content: aiResponse }]);
     } catch (error) {
@@ -256,5 +250,3 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
     </ScrollArea>
   )
 }
-
-    

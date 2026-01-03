@@ -3,10 +3,10 @@
 
 import { BookCard } from '@/components/book-card';
 import { books as allBooks } from '@/lib/books';
-import { useFirebase } from '@/firebase';
+import { useFirebase, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
-import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Button } from '@/components/ui/button';
 import { Plus, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -19,23 +19,21 @@ function AddToLibraryButton({ bookId, userBookIds }: { bookId: string; userBookI
     const isInLibrary = userBookIds.includes(bookId);
 
     const handleToggleLibrary = () => {
-        if (!user) {
+        if (!user || !firestore) {
             router.push('/login');
             return;
         }
 
-        const userBooksColRef = collection(firestore, 'users', user.uid, 'userBooks');
+        const userBookDocRef = doc(firestore, 'users', user.uid, 'userBooks', bookId);
 
         if (isInLibrary) {
-            const userBook = doc(userBooksColRef, bookId);
-            deleteDocumentNonBlocking(userBook);
+            deleteDocumentNonBlocking(userBookDocRef);
         } else {
-            const userBookRef = doc(userBooksColRef, bookId);
-             addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'userBooks'), {
+             setDocumentNonBlocking(userBookDocRef, {
                 bookId: bookId,
                 userId: user.uid,
                 wantToRead: true,
-             });
+             }, { merge: true });
         }
     };
 
@@ -51,12 +49,15 @@ function AddToLibraryButton({ bookId, userBookIds }: { bookId: string; userBookI
 export default function ExplorePage() {
   const { user, isUserLoading, firestore } = useFirebase();
 
-  const userBooksQuery =
-    user && firestore
-      ? collection(firestore, 'users', user.uid, 'userBooks')
-      : null;
+  const userBooksQuery = useMemoFirebase(
+    () =>
+      user && firestore
+        ? collection(firestore, 'users', user.uid, 'userBooks')
+        : null,
+    [user, firestore]
+  );
 
-  const { data: userBooks, isLoading: isUserBooksLoading } = useCollection(userBooksQuery as any);
+  const { data: userBooks, isLoading: isUserBooksLoading } = useCollection(userBooksQuery);
 
   const userBookIds = userBooks?.map((ub) => ub.bookId) || [];
   const isLoading = isUserLoading || isUserBooksLoading;

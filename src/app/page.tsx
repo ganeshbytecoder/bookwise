@@ -1,6 +1,6 @@
 'use client';
 import { BookCard } from '@/components/book-card';
-import { useFirebase } from '@/firebase';
+import { useFirebase, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import Link from 'next/link';
@@ -10,15 +10,16 @@ import { books as allBooks } from '@/lib/books';
 export default function Home() {
   const { user, isUserLoading, firestore } = useFirebase();
 
-  const userBooksQuery =
-    user && firestore
-      ? collection(firestore, 'users', user.uid, 'userBooks')
-      : null;
-
-  // Cast is safe because the query is memoized inside the hook if needed.
-  const { data: userBooks, isLoading: isUserBooksLoading } = useCollection(
-    userBooksQuery as any
+  const userBooksQuery = useMemoFirebase(
+    () =>
+      user && firestore
+        ? collection(firestore, 'users', user.uid, 'userBooks')
+        : null,
+    [user, firestore]
   );
+
+  const { data: userBooks, isLoading: isUserBooksLoading } =
+    useCollection(userBooksQuery);
 
   const userBookIds = userBooks?.map((ub) => ub.bookId) || [];
   const libraryBooks = allBooks.filter((book) => userBookIds.includes(book.id));

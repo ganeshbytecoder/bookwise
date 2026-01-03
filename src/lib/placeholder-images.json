@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "cover-the-alchemist",
+      "description": "Book cover for The Alchemist",
+      "imageUrl": "https://images.unsplash.com/photo-1547235001-d703406d3f17?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZXNlcnQlMjBsYW5kc2NhcGV8ZW58MHx8fHwxNzY3MzExMzI1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "desert landscape"
+    },
+    {
+      "id": "cover-sapiens",
+      "description": "Book cover for Sapiens: A Brief History of Humankind",
+      "imageUrl": "https://images.unsplash.com/photo-1712053641622-fd8498ef6922?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhbmNpZW50JTIwY2F2ZSUyMHBhaW50aW5nfGVufDB8fHx8MTc2NzQwMDE0Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ancient cave painting"
+    },
+    {
+      "id": "cover-atomic-habits",
+      "description": "Book cover for Atomic Habits",
+      "imageUrl": "https://images.unsplash.com/photo-1614447428943-52ec0bdbc7aa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxnZWFycyUyMHR1cm5pbmd8ZW58MHx8fHwxNzY3NDAwMTQ2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gears turning"
+    },
+    {
+      "id": "cover-psychology-of-money",
+      "description": "Book cover for The Psychology of Money",
+      "imageUrl": "https://images.unsplash.com/photo-1735302615900-ae781b356418?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YWJzdHJhY3QlMjBjdXJyZW5jeXxlbnwwfHx8fDE3Njc0MDAxNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract currency"
+    },
+    {
+      "id": "cover-dune",
+      "description": "Book cover for Dune",
+      "imageUrl": "https://images.unsplash.com/photo-1542401886-65d6c61db217?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzYW5kJTIwZHVuZXN8ZW58MHx8fHwxNzY3MzM3MzQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sand dunes"
+    },
+    {
+      "id": "cover-project-hail-mary",
+      "description": "Book cover for Project Hail Mary",
+      "imageUrl": "https://images.unsplash.com/photo-1604599481584-48cf9ee3dcb8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzcGFjZXNoaXAlMjBzdGFyc3xlbnwwfHx8fDE3Njc0MDAxNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spaceship stars"
+    }
+  ]
 }

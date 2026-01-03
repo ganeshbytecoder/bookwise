@@ -5,10 +5,9 @@
  *
  * - getLLMBasedBookMentorResponse - A function that generates responses from the AI book mentor based on the book being discussed and the user's messages.
  */
-
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {generate} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
+import {z} from 'zod';
 
 type Message = {
   role: 'user' | 'ai';
@@ -26,70 +25,46 @@ export type LLMBasedBookMentorOutput = {
   aiResponse: string;
 };
 
-const LLMBasedBookMentorInputSchema = z.object({
-  bookTitle: z.string().describe('The title of the book being discussed.'),
-  chapterTitle: z
-    .string()
-    .optional()
-    .describe('The title of the specific chapter being discussed.'),
-  userMessage: z.string().describe('The user’s message in the chat interface.'),
-  messageHistory: z
-    .array(
-      z.object({
-        role: z.string(), // Simplified to string
-        content: z.string(),
-      })
-    )
-    .describe('The message history of the chat interface.'),
-});
+function buildPrompt(input: LLMBasedBookMentorInput): string {
+  let prompt = `You are an AI Book Mentor. Your role is to provide insightful and engaging responses to a user discussing a book.
 
-const LLMBasedBookMentorOutputSchema = z.object({
-  aiResponse: z
-    .string()
-    .describe('The AI Book Mentor’s response to the user message.'),
-});
+Book Title: ${input.bookTitle}`;
 
-const llmBasedBookMentorPrompt = ai.definePrompt({
-  name: 'llmBasedBookMentorPrompt',
-  input: {schema: LLMBasedBookMentorInputSchema},
-  output: {schema: LLMBasedBookMentorOutputSchema},
-  model: googleAI('gemini-1.5-flash'),
-  prompt: `You are an AI Book Mentor. Your role is to provide insightful and engaging responses to a user discussing a book.
-
-Book Title: {{{bookTitle}}}
-{{#if chapterTitle}}
-Chapter Focus: {{{chapterTitle}}}
-{{/if}}
-
-Conversation History:
-{{#each messageHistory}}
-{{#if (eq this.role "user")}}
-User: {{{this.content}}}
-{{else}}
-AI: {{{this.content}}}
-{{/if}}
-{{/each}}
-
-Based on the book, chapter context, and conversation history, provide a helpful and encouraging response to the user's last message:
-User: {{{userMessage}}}
-AI:`,
-});
-
-const llmBasedBookMentorFlow = ai.defineFlow(
-  {
-    name: 'llmBasedBookMentorFlow',
-    inputSchema: LLMBasedBookMentorInputSchema,
-    outputSchema: LLMBasedBookMentorOutputSchema,
-  },
-  async flowInput => {
-    const {output} = await llmBasedBookMentorPrompt(flowInput);
-    return output!;
+  if (input.chapterTitle) {
+    prompt += `
+Chapter Focus: ${input.chapterTitle}`;
   }
-);
 
+  prompt += '\n\nConversation History:\n';
+
+  input.messageHistory.forEach(message => {
+    if (message.role === 'user') {
+      prompt += `User: ${message.content}\n`;
+    } else {
+      prompt += `AI: ${message.content}\n`;
+    }
+  });
+
+  prompt += `
+Based on the book, chapter context, and conversation history, provide a helpful and encouraging response to the user's last message:
+User: ${input.userMessage}
+AI:`;
+
+  return prompt;
+}
 
 export async function getLLMBasedBookMentorResponse(
   input: LLMBasedBookMentorInput
 ): Promise<LLMBasedBookMentorOutput> {
-  return llmBasedBookMentorFlow(input);
+  const promptText = buildPrompt(input);
+
+  const {text} = await generate({
+    model: googleAI('gemini-1.5-flash'),
+    prompt: promptText,
+    output: {
+      schema: z.string(),
+    },
+  });
+
+  return {aiResponse: text};
 }

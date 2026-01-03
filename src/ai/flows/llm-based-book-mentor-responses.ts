@@ -36,7 +36,7 @@ const LLMBasedBookMentorInputSchema = z.object({
   messageHistory: z
     .array(
       z.object({
-        role: z.string(),
+        role: z.string(), // Simplified to string
         content: z.string(),
       })
     )

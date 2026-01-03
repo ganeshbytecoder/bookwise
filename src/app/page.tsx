@@ -1,3 +1,4 @@
+
 'use client';
 import { BookCard } from '@/components/book-card';
 import { useFirebase, useMemoFirebase } from '@/firebase';
@@ -100,7 +101,7 @@ export default function Home() {
                         isInLibrary={true}
                         onToggleLibrary={() => handleRemoveFromLibrary(book.id)}
                         className="flex-grow"
-                        showAction={true}
+                        showAction={false}
                     />
                 </div>
             ))}

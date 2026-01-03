@@ -10,8 +10,8 @@ export default function BookPage({ params }: { params: { bookId: string } }) {
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-background p-0 sm:p-4">
-       <div className="w-full max-w-lg h-full sm:h-[90vh] sm:max-h-[800px] bg-card sm:rounded-2xl shadow-2xl flex flex-col">
+    <div className="flex justify-center items-center h-screen bg-background">
+       <div className="w-full h-full bg-card flex flex-col">
          <ChatInterface book={book} />
        </div>
     </div>

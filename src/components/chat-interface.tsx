@@ -95,7 +95,7 @@ export function ChatInterface({ book }: { book: Book }) {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full max-w-4xl mx-auto w-full">
       <header className="flex items-center gap-4 p-4 border-b">
         <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
            <Link href="/" aria-label="Back to library">
@@ -111,43 +111,35 @@ export function ChatInterface({ book }: { book: Book }) {
           <p className="text-sm text-muted-foreground">{book.author}</p>
         </div>
       </header>
-
+      
       <div className="flex-grow flex flex-col min-h-0">
-        <Accordion type="single" collapsible className="px-4 border-b">
-          <AccordionItem value="item-1">
-            <AccordionTrigger>Key Takeaways</AccordionTrigger>
-            <AccordionContent>
-              <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-                {book.keyTakeaways.map((takeaway, i) => (
-                  <li key={i}>{takeaway}</li>
-                ))}
-              </ul>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-
-        <MessageList messages={messages} isPending={isPending} isAiResponding={isAiResponding} />
+        <MessageList messages={messages} isPending={isPending} isAiResponding={isAiResponding} book={book} />
       </div>
 
-      <footer className="p-4 border-t">
-        <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about the book..."
-            className="flex-grow"
-            disabled={isAiResponding || isPending}
-          />
-          <Button type="submit" size="icon" disabled={!input.trim() || isAiResponding || isPending} aria-label="Send message">
-            <Send size={20} />
-          </Button>
-        </form>
+      <footer className="p-4">
+        <div className="max-w-2xl mx-auto">
+          <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about the book..."
+              className="flex-grow h-12 text-base"
+              disabled={isAiResponding || isPending}
+            />
+            <Button type="submit" size="icon" className="h-12 w-12" disabled={!input.trim() || isAiResponding || isPending} aria-label="Send message">
+              <Send size={20} />
+            </Button>
+          </form>
+          <p className="text-xs text-center text-muted-foreground mt-2">
+            BookWise AI can make mistakes. Consider checking important information.
+          </p>
+        </div>
       </footer>
     </div>
   );
 }
 
-function MessageList({ messages, isPending, isAiResponding }: { messages: Message[], isPending: boolean, isAiResponding: boolean }) {
+function MessageList({ messages, isPending, isAiResponding, book }: { messages: Message[], isPending: boolean, isAiResponding: boolean, book: Book }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -156,9 +148,17 @@ function MessageList({ messages, isPending, isAiResponding }: { messages: Messag
     }
   }, [messages, isPending, isAiResponding]);
 
+  const showWelcome = messages.length === 0 && !isPending;
+
   return (
     <ScrollArea className="flex-grow" viewportRef={scrollRef}>
-        <div className="p-4 space-y-6">
+        <div className="p-4 space-y-6 max-w-2xl mx-auto w-full">
+            {showWelcome && (
+              <div className="text-center pt-16">
+                <h1 className="text-4xl font-bold font-headline tracking-tight text-primary">{book.title}</h1>
+                <p className="mt-2 text-lg text-muted-foreground">by {book.author}</p>
+              </div>
+            )}
             {isPending && (
                 <div className="flex gap-3 items-start">
                     <Avatar className="w-8 h-8 border-2 border-primary">
@@ -193,6 +193,20 @@ function MessageList({ messages, isPending, isAiResponding }: { messages: Messag
               </div>
             </div>
           ))}
+          {messages.length === 1 && !isAiResponding && (
+             <Accordion type="single" collapsible className="pt-4">
+              <AccordionItem value="item-1">
+                <AccordionTrigger>Key Takeaways</AccordionTrigger>
+                <AccordionContent>
+                  <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+                    {book.keyTakeaways.map((takeaway, i) => (
+                      <li key={i}>{takeaway}</li>
+                    ))}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          )}
           {isAiResponding && (
              <div className="flex gap-3 items-start">
                 <Avatar className="w-8 h-8 border-2 border-primary">

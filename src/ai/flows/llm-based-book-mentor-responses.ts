@@ -10,7 +10,6 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 
-// Define complex types at the top-level
 type Message = {
   role: 'user' | 'ai';
   content: string;
@@ -44,6 +43,7 @@ export async function getLLMBasedBookMentorResponse(
         z.object({
           role: z.enum(['user', 'ai']),
           content: z.string(),
+          isUser: z.boolean(),
         })
       )
       .describe('The message history of the chat interface.'),
@@ -76,7 +76,7 @@ Chapter Focus: {{{chapterTitle}}}
 
 Conversation History:
 {{#each messageHistory}}
-{{#if (eq this.role 'user')}}
+{{#if this.isUser}}
 User: {{{this.content}}}
 {{else}}
 AI: {{{this.content}}}
@@ -93,5 +93,8 @@ AI:`,
     }
   );
 
-  return llmBasedBookMentorFlow(input);
+  const historyWithIsUser = input.messageHistory.map(m => ({ ...m, isUser: m.role === 'user' }));
+
+
+  return llmBasedBookMentorFlow({...input, messageHistory: historyWithIsUser });
 }

@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 
 const LLMBasedBookMentorInputSchema = z.object({
   bookTitle: z.string().describe('The title of the book being discussed.'),
@@ -34,6 +35,7 @@ const prompt = ai.definePrompt({
   name: 'llmBasedBookMentorPrompt',
   input: {schema: LLMBasedBookMentorInputSchema},
   output: {schema: LLMBasedBookMentorOutputSchema},
+  model: googleAI('gemini-1.5-flash'),
   prompt: `You are an AI Book Mentor, designed to provide insightful and engaging responses in a chat interface with a user who is discussing a specific book.
   The book being discussed is: {{{bookTitle}}}.
   

@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 
 const AiBookMentorInitialMessageInputSchema = z.object({
   bookTitle: z.string().describe('The title of the book being discussed.'),
@@ -29,6 +30,7 @@ const prompt = ai.definePrompt({
   name: 'aiBookMentorInitialMessagePrompt',
   input: {schema: AiBookMentorInitialMessageInputSchema},
   output: {schema: AiBookMentorInitialMessageOutputSchema},
+  model: googleAI('gemini-1.5-flash'),
   prompt: `You are an AI Book Mentor, designed to help users discuss and understand books. When a user opens a chat screen for a book, proactively send an initial message suggesting discussion topics like the author's main thesis or specific chapters to guide the conversation. The book being discussed is titled \"{{{bookTitle}}}\".\n\nCompose an initial message to the user, suggesting discussion topics related to the book.`,
 });
 

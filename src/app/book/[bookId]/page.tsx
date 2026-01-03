@@ -1,3 +1,4 @@
+
 import { notFound } from 'next/navigation';
 import { Book, books } from '@/lib/books';
 import { ChatInterface } from '@/components/chat-interface';
@@ -11,31 +12,31 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarProvider,
-  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { ChevronLeft, Book as BookIcon } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ChevronLeft } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
+import Image from 'next/image';
 
-function ChapterNav({ book }: { book: Book }) {
+function ChapterNav({ book, selectedChapterId }: { book: Book, selectedChapterId?: string }) {
   const coverImage = PlaceHolderImages.find(p => p.id === book.coverImageId);
   return (
     <Sidebar>
       <div className="flex flex-col h-full">
-      <div className="p-4 flex items-center gap-4">
+      <div className="p-4 flex items-center gap-4 border-b">
         <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" asChild>
            <Link href="/" aria-label="Back to library">
             <ChevronLeft size={20} />
            </Link>
         </Button>
          <Avatar className="w-10 h-10 border-2 border-primary">
-            {coverImage && <AvatarImage src={coverImage.imageUrl} alt={book.title} />}
+            {coverImage && <Image src={coverImage.imageUrl} alt={book.title} width={40} height={40} className="object-cover" />}
             <AvatarFallback>{book.title.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="overflow-hidden">
-          <h2 className="text-lg font-bold font-headline leading-tight truncate">{book.title}</h2>
+          <h2 className="text-base font-bold font-headline leading-tight truncate">{book.title}</h2>
           <p className="text-sm text-muted-foreground truncate">{book.author}</p>
         </div>
       </div>
@@ -45,10 +46,9 @@ function ChapterNav({ book }: { book: Book }) {
           <SidebarMenu>
             {book.chapters.map((chapter) => (
               <SidebarMenuItem key={chapter.id}>
-                <SidebarMenuButton asChild>
+                <SidebarMenuButton asChild isActive={chapter.id === selectedChapterId}>
                   <Link href={`/book/${book.id}?chapter=${chapter.id}`}>
-                    <BookIcon />
-                    <span>{chapter.title}</span>
+                    <span className="truncate">{chapter.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -79,7 +79,7 @@ export default function BookPage({ params, searchParams }: { params: { bookId: s
   return (
     <SidebarProvider>
       <div className="flex h-screen bg-background">
-        <ChapterNav book={book} />
+        <ChapterNav book={book} selectedChapterId={selectedChapter?.id} />
         <SidebarInset className="flex-1 flex flex-col min-w-0">
            <ChatInterface book={book} chapter={selectedChapter} />
         </SidebarInset>

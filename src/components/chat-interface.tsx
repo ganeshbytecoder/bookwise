@@ -12,10 +12,10 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
 
 import { sendMessageAction } from '@/app/actions';
 import { generateInitialMessage } from '@/ai/flows/ai-book-mentor-initial-message';
@@ -23,6 +23,8 @@ import { getChapterSummary } from '@/ai/flows/get-chapter-summary';
 import { toast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { SidebarTrigger } from './ui/sidebar';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 export interface Message {
   role: 'user' | 'ai';
@@ -89,7 +91,7 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
         bookTitle: book.title,
         chapterTitle: chapter?.title,
         userMessage: userMessage,
-        messageHistory: newMessages.map(m => ({ role: m.role === 'ai' ? 'model' : 'user', content: m.content })),
+        messageHistory: newMessages.map(m => ({ role: m.role, content: m.content })),
       });
       setMessages((prev) => [...prev, { role: 'ai', content: aiResponse }]);
     } catch (error) {
@@ -107,33 +109,44 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
 
   return (
     <div className="flex flex-col h-full w-full">
-      <header className="flex items-center gap-4 p-4 border-b">
+       <header className="flex items-center gap-4 p-4 border-b">
         <SidebarTrigger className="md:hidden"/>
         <Avatar className="w-10 h-10 border-2 border-primary">
-            {coverImage && <AvatarImage src={coverImage.imageUrl} alt={book.title} />}
-            <AvatarFallback>{book.title.charAt(0)}</AvatarFallback>
+            {coverImage && <Image src={coverImage.imageUrl} alt={book.title} width={40} height={40} className="object-cover" />}
         </Avatar>
         <div className="overflow-hidden">
           <h2 className="text-lg font-bold font-headline leading-tight truncate">{chapter?.title || book.title}</h2>
           <p className="text-sm text-muted-foreground truncate">{chapter ? `Chapter ${chapter.id}` : book.author}</p>
         </div>
       </header>
-      
+
       <div className="flex-grow flex flex-col min-h-0">
         <MessageList messages={messages} isPending={isPending || (messages.length === 0 && isAiResponding)} isAiResponding={isAiResponding} book={book} chapter={chapter} />
       </div>
 
       <footer className="p-4 border-t">
-        <div className="mx-auto w-full">
-          <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-            <Input
+        <div className="mx-auto w-full max-w-4xl">
+          <form onSubmit={handleSendMessage} className="relative">
+            <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={chapter ? `Ask about Chapter ${chapter.id}...` : "Ask about the book..."}
-              className="flex-grow h-12 text-base"
+              className="w-full resize-none pr-16 h-12 text-base"
+              rows={1}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage(e as any);
+                }
+              }}
               disabled={isAiResponding || isPending}
             />
-            <Button type="submit" size="icon" className="h-12 w-12" disabled={!input.trim() || isAiResponding || isPending} aria-label="Send message">
+            <Button 
+                type="submit" 
+                size="icon" 
+                className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9" 
+                disabled={!input.trim() || isAiResponding || isPending} 
+                aria-label="Send message">
               <Send size={20} />
             </Button>
           </form>
@@ -159,7 +172,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
 
   return (
     <ScrollArea className="flex-grow" viewportRef={scrollRef}>
-        <div className="p-4 space-y-6 w-full">
+        <div className="p-4 md:p-6 space-y-6 w-full max-w-4xl mx-auto">
             {showWelcome && (
               <div className="text-center pt-16 flex flex-col items-center">
                 <BookOpen size={48} className="text-primary mb-4" />
@@ -184,9 +197,9 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
             {messages.map((message, index) => (
             <div
               key={index}
-              className={`flex gap-3 items-start ${
-                message.role === 'user' ? 'justify-end' : 'justify-start'
-              }`}
+              className={cn('flex gap-4 items-start', {
+                'justify-end': message.role === 'user',
+              })}
             >
               {message.role === 'ai' && (
                 <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
@@ -194,13 +207,15 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
                 </Avatar>
               )}
               <div
-                className={`rounded-lg p-3 max-w-[85%] ${
-                  message.role === 'user'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary'
-                }`}
+                className={cn(
+                  'rounded-xl p-3 px-4 max-w-[85%] whitespace-pre-wrap',
+                  {
+                    'bg-primary text-primary-foreground': message.role === 'user',
+                    'bg-secondary': message.role === 'ai',
+                  }
+                )}
               >
-                <p className="whitespace-pre-wrap">{message.content}</p>
+                <p>{message.content}</p>
               </div>
             </div>
           ))}
@@ -233,7 +248,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
             </Accordion>
           )}
           {isAiResponding && !isPending && messages.length > 0 && (
-             <div className="flex gap-3 items-start">
+             <div className="flex gap-4 items-start">
                 <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
                     <AvatarFallback><Sparkles size={16} /></AvatarFallback>
                 </Avatar>

@@ -95,7 +95,7 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
         bookTitle: book.title,
         chapterTitle: chapter?.title,
         userMessage: userMessage,
-        messageHistory: history,
+        messageHistory: history.map(m => ({role: m.role, content: m.content, isUser: m.isUser})),
       });
       setMessages((prev) => [...prev, { role: 'ai', content: aiResponse }]);
     } catch (error) {

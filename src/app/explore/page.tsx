@@ -8,46 +8,12 @@ import { collection, doc } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Button } from '@/components/ui/button';
-import { Plus, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-function AddToLibraryButton({ bookId, userBookIds }: { bookId: string; userBookIds: string[] }) {
-    const { user, firestore } = useFirebase();
-    const router = useRouter();
-
-    const isInLibrary = userBookIds.includes(bookId);
-
-    const handleToggleLibrary = () => {
-        if (!user || !firestore) {
-            router.push('/login');
-            return;
-        }
-
-        const userBookDocRef = doc(firestore, 'users', user.uid, 'userBooks', bookId);
-
-        if (isInLibrary) {
-            deleteDocumentNonBlocking(userBookDocRef);
-        } else {
-             setDocumentNonBlocking(userBookDocRef, {
-                bookId: bookId,
-                userId: user.uid,
-                wantToRead: true,
-             }, { merge: true });
-        }
-    };
-
-    return (
-        <Button onClick={handleToggleLibrary} variant={isInLibrary ? 'secondary' : 'default'} className="w-full">
-            {isInLibrary ? <Check className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
-            {isInLibrary ? 'In Library' : 'Add to Library'}
-        </Button>
-    );
-}
-
-
 export default function ExplorePage() {
   const { user, isUserLoading, firestore } = useFirebase();
+  const router = useRouter();
 
   const userBooksQuery = useMemoFirebase(
     () =>
@@ -61,6 +27,25 @@ export default function ExplorePage() {
 
   const userBookIds = userBooks?.map((ub) => ub.bookId) || [];
   const isLoading = isUserLoading || isUserBooksLoading;
+
+  const handleToggleLibrary = (bookId: string, isInLibrary: boolean) => {
+    if (!user || !firestore) {
+        router.push('/login');
+        return;
+    }
+
+    const userBookDocRef = doc(firestore, 'users', user.uid, 'userBooks', bookId);
+
+    if (isInLibrary) {
+        deleteDocumentNonBlocking(userBookDocRef);
+    } else {
+         setDocumentNonBlocking(userBookDocRef, {
+            bookId: bookId,
+            userId: user.uid,
+            wantToRead: true,
+         }, { merge: true });
+    }
+  };
 
 
   return (
@@ -100,14 +85,20 @@ export default function ExplorePage() {
 
       {!isLoading && (
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-          {allBooks.map((book) => (
-            <div key={book.id} className="flex flex-col">
-              <BookCard book={book} className="flex-grow"/>
-              <div className="mt-3">
-                <AddToLibraryButton bookId={book.id} userBookIds={userBookIds} />
+          {allBooks.map((book) => {
+            const isInLibrary = userBookIds.includes(book.id);
+            return (
+              <div key={book.id} className="flex flex-col">
+                <BookCard
+                  book={book}
+                  isInLibrary={isInLibrary}
+                  onToggleLibrary={() => handleToggleLibrary(book.id, isInLibrary)}
+                  className="flex-grow"
+                  showAction={true}
+                />
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </main>

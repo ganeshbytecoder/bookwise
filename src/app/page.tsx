@@ -1,14 +1,17 @@
 'use client';
 import { BookCard } from '@/components/book-card';
 import { useFirebase, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { books as allBooks } from '@/lib/books';
+import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useRouter } from 'next/navigation';
 
 export default function Home() {
   const { user, isUserLoading, firestore } = useFirebase();
+  const router = useRouter();
 
   const userBooksQuery = useMemoFirebase(
     () =>
@@ -24,6 +27,16 @@ export default function Home() {
   const userBookIds = userBooks?.map((ub) => ub.bookId) || [];
   const libraryBooks = allBooks.filter((book) => userBookIds.includes(book.id));
   const isLoading = isUserLoading || isUserBooksLoading;
+
+  const handleRemoveFromLibrary = (bookId: string) => {
+    if (!user || !firestore) {
+      router.push('/login');
+      return;
+    }
+    const userBookDocRef = doc(firestore, 'users', user.uid, 'userBooks', bookId);
+    deleteDocumentNonBlocking(userBookDocRef);
+  };
+
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -42,18 +55,17 @@ export default function Home() {
       </header>
 
       {isLoading && (
-         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+         <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="rounded-lg border bg-card text-card-foreground shadow-sm h-full flex flex-col">
-                    <div className="p-0">
-                        <div className="aspect-[2/3] relative bg-muted animate-pulse"></div>
+                <div key={i} className="space-y-3">
+                    <div className="overflow-hidden rounded-lg">
+                        <div className="aspect-[2/3] w-full bg-muted animate-pulse" />
                     </div>
-                    <div className="p-3 flex-grow">
+                    <div className="space-y-1 text-sm">
                         <div className="h-4 bg-muted animate-pulse rounded w-3/4"></div>
-                    </div>
-                    <div className="p-3 pt-0">
                         <div className="h-3 bg-muted animate-pulse rounded w-1/2"></div>
                     </div>
+                     <div className="h-10 bg-muted animate-pulse rounded-md w-full"></div>
                 </div>
             ))}
         </div>
@@ -80,9 +92,17 @@ export default function Home() {
       )}
 
       {!isLoading && user && libraryBooks.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {libraryBooks.map((book) => (
-            <BookCard key={book.id} book={book} />
+               <div key={book.id} className="flex flex-col">
+                    <BookCard
+                        book={book}
+                        isInLibrary={true}
+                        onToggleLibrary={() => handleRemoveFromLibrary(book.id)}
+                        className="flex-grow"
+                        showAction={true}
+                    />
+                </div>
             ))}
         </div>
       )}

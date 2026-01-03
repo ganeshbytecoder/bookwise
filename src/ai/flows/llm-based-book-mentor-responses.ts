@@ -16,8 +16,8 @@ const LLMBasedBookMentorInputSchema = z.object({
   bookTitle: z.string().describe('The title of the book being discussed.'),
   userMessage: z.string().describe('The user\u2019s message in the chat interface.'),
   messageHistory: z.array(z.object({
-    sender: z.enum(['user', 'ai']),
-    text: z.string(),
+    role: z.enum(['user', 'ai']),
+    content: z.string(),
   })).describe('The message history of the chat interface.'),
 });
 export type LLMBasedBookMentorInput = z.infer<typeof LLMBasedBookMentorInputSchema>;
@@ -41,8 +41,8 @@ const prompt = ai.definePrompt({
   
   Here is the current message history of the conversation:
   {{#each messageHistory}}
-  {{#if (eq sender \"user\")}}User: {{text}}{{/if}}
-  {{#if (eq sender \"ai\")}}AI: {{text}}{{/if}}
+  {{#if (eq role "user")}}User: {{content}}{{/if}}
+  {{#if (eq role "ai")}}AI: {{content}}{{/if}}
   {{/each}}
 
   Based on the book title and the conversation history, respond to the user message: {{{userMessage}}}.

@@ -70,8 +70,8 @@ export function ChatInterface({ book }: { book: Book }) {
     setIsAiResponding(true);
 
     const history = newMessages.map((m) => ({
-      sender: m.role,
-      text: m.content,
+      role: m.role,
+      content: m.content,
     }));
 
     try {

@@ -91,7 +91,7 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
         bookTitle: book.title,
         chapterTitle: chapter?.title,
         userMessage: userMessage,
-        messageHistory: newMessages.map(m => ({ role: m.role, content: m.content })),
+        messageHistory: newMessages,
       });
       setMessages((prev) => [...prev, { role: 'ai', content: aiResponse }]);
     } catch (error) {
@@ -125,7 +125,7 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
       </div>
 
       <footer className="p-4 border-t">
-        <div className="mx-auto w-full max-w-4xl">
+        <div className="w-full">
           <form onSubmit={handleSendMessage} className="relative">
             <Textarea
               value={input}
@@ -172,7 +172,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
 
   return (
     <ScrollArea className="flex-grow" viewportRef={scrollRef}>
-        <div className="p-4 md:p-6 space-y-6 w-full max-w-4xl mx-auto">
+        <div className="p-4 md:p-6 space-y-6 w-full">
             {showWelcome && (
               <div className="text-center pt-16 flex flex-col items-center">
                 <BookOpen size={48} className="text-primary mb-4" />
@@ -219,33 +219,57 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
               </div>
             </div>
           ))}
-          {messages.length === 1 && !isAiResponding && chapter && chapter.keyTakeaways.length > 0 && (
-             <Accordion type="single" collapsible className="pt-4">
-              <AccordionItem value="item-1">
-                <AccordionTrigger>Key Takeaways from this Chapter</AccordionTrigger>
-                <AccordionContent>
-                  <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-                    {chapter.keyTakeaways.map((takeaway, i) => (
-                      <li key={i}>{takeaway}</li>
-                    ))}
-                  </ul>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          )}
-           {messages.length === 1 && !isAiResponding && !chapter && book.keyTakeaways.length > 0 && (
-             <Accordion type="single" collapsible className="pt-4">
-              <AccordionItem value="item-1">
-                <AccordionTrigger>Key Takeaways from the Book</AccordionTrigger>
-                <AccordionContent>
-                  <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
-                    {book.keyTakeaways.map((takeaway, i) => (
-                      <li key={i}>{takeaway}</li>
-                    ))}
-                  </ul>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+          {messages.length === 1 && !isAiResponding && (
+            <div className="pt-4 space-y-2">
+              {chapter?.summary && (
+                <Accordion type="single" collapsible>
+                  <AccordionItem value="item-1">
+                    <AccordionTrigger>Summary</AccordionTrigger>
+                    <AccordionContent>
+                      <p className="text-muted-foreground whitespace-pre-wrap">{chapter.summary}</p>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              )}
+               {!chapter && book.summary && (
+                <Accordion type="single" collapsible>
+                  <AccordionItem value="item-1">
+                    <AccordionTrigger>Summary</AccordionTrigger>
+                    <AccordionContent>
+                       <p className="text-muted-foreground whitespace-pre-wrap">{book.summary}</p>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              )}
+              {chapter && chapter.keyTakeaways.length > 0 && (
+                <Accordion type="single" collapsible>
+                  <AccordionItem value="item-1">
+                    <AccordionTrigger>Key Takeaways from this Chapter</AccordionTrigger>
+                    <AccordionContent>
+                      <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+                        {chapter.keyTakeaways.map((takeaway, i) => (
+                          <li key={i}>{takeaway}</li>
+                        ))}
+                      </ul>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              )}
+              {!chapter && book.keyTakeaways.length > 0 && (
+                <Accordion type="single" collapsible>
+                  <AccordionItem value="item-1">
+                    <AccordionTrigger>Key Takeaways from the Book</AccordionTrigger>
+                    <AccordionContent>
+                      <ul className="list-disc pl-5 space-y-2 text-muted-foreground">
+                        {book.keyTakeaways.map((takeaway, i) => (
+                          <li key={i}>{takeaway}</li>
+                        ))}
+                      </ul>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              )}
+            </div>
           )}
           {isAiResponding && !isPending && messages.length > 0 && (
              <div className="flex gap-4 items-start">

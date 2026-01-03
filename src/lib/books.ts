@@ -11,6 +11,7 @@ export type Book = {
   title: string;
   author: string;
   coverImageId: string;
+  summary: string;
   keyTakeaways: string[];
   chapters: Chapter[];
 };
@@ -21,6 +22,7 @@ export const books: Book[] = [
     title: 'The Alchemist',
     author: 'Paulo Coelho',
     coverImageId: 'cover-the-alchemist',
+    summary: 'A philosophical book that tells the story of Santiago, an Andalusian shepherd boy who dreams of finding treasure at the Egyptian pyramids. The story is a metaphor for following one\'s dreams and discovering one\'s own Personal Legend.',
     keyTakeaways: [
       "Follow your Personal Legend (your life's purpose).",
       'The fear of suffering is worse than suffering itself.',
@@ -55,6 +57,7 @@ export const books: Book[] = [
     title: 'Sapiens',
     author: 'Yuval Noah Harari',
     coverImageId: 'cover-sapiens',
+    summary: "A sweeping overview of human history, from the Stone Age to the present day. It explores how Homo sapiens came to dominate the planet and examines the major revolutions – Cognitive, Agricultural, and Scientific – that have shaped our societies and our world.",
     keyTakeaways: [
       'The Cognitive Revolution allowed humans to cooperate in large numbers.',
       'Shared myths (money, religion, nations) are the glue of society.',
@@ -89,6 +92,7 @@ export const books: Book[] = [
     title: 'Atomic Habits',
     author: 'James Clear',
     coverImageId: 'cover-atomic-habits',
+    summary: 'A practical guide to building good habits and breaking bad ones. The author presents a framework called the Four Laws of Behavior Change, offering simple strategies to make incremental improvements that compound into remarkable results over time.',
     keyTakeaways: [
       'Focus on 1% improvements; they compound over time.',
       'Habits are the compound interest of self-improvement.',
@@ -133,6 +137,7 @@ export const books: Book[] = [
     title: 'The Psychology of Money',
     author: 'Morgan Housel',
     coverImageId: 'cover-psychology-of-money',
+    summary: "A book about the strange ways people think about money and teaches you how to make better sense of one of life's most important topics. It explores the idea that financial success is less about what you know and more about how you behave.",
     keyTakeaways: [
       "Wealth is what you don't see.",
       'Getting wealthy and staying wealthy are two different skills.',
@@ -146,6 +151,7 @@ export const books: Book[] = [
     title: 'Dune',
     author: 'Frank Herbert',
     coverImageId: 'cover-dune',
+    summary: 'A science fiction epic set in the distant future on the desert planet Arrakis. It follows the story of Paul Atreides as his family accepts control of the desert planet Arrakis, the only source of the most valuable substance in the universe, "the spice".',
     keyTakeaways: [
       'Power, religion, and ecology are intricately linked.',
       'Fear is the mind-killer; mastering fear is essential for survival and growth.',
@@ -159,6 +165,7 @@ export const books: Book[] = [
     title: 'Project Hail Mary',
     author: 'Andy Weir',
     coverImageId: 'cover-project-hail-mary',
+    summary: 'A lone astronaut, Ryland Grace, wakes up on a mission deep in space with no memory of who he is or his mission. He must piece together his past and complete his interstellar mission to save Earth from an extinction-level event.',
     keyTakeaways: [
       'Problem-solving through science is a universal language.',
       'Collaboration can overcome seemingly insurmountable challenges.',

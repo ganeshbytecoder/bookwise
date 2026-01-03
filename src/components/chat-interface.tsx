@@ -130,7 +130,7 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
       </div>
 
       <footer className="p-4 border-t">
-        <div className="max-w-4xl mx-auto">
+        <div className="mx-auto">
           <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <Input
               value={input}
@@ -165,7 +165,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
 
   return (
     <ScrollArea className="flex-grow" viewportRef={scrollRef}>
-        <div className="p-4 space-y-6 max-w-4xl mx-auto w-full">
+        <div className="p-4 space-y-6 mx-auto w-full">
             {showWelcome && (
               <div className="text-center pt-16 flex flex-col items-center">
                 <BookOpen size={48} className="text-primary mb-4" />
@@ -256,3 +256,5 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
     </ScrollArea>
   )
 }
+
+    

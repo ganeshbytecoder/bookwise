@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Book, Chapter } from '@/lib/books';
@@ -18,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 import { sendMessageAction } from '@/app/actions';
 import { generateInitialMessage } from '@/ai/flows/ai-book-mentor-initial-message';
+import { getChapterSummary } from '@/ai/flows/get-chapter-summary';
 import { toast } from '@/hooks/use-toast';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { SidebarTrigger } from './ui/sidebar';
@@ -37,35 +39,37 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
 
   useEffect(() => {
     setMessages([]);
+    setIsAiResponding(true); // Set loading state for initial message
     startTransition(async () => {
       try {
-        const { initialMessage } = await generateInitialMessage({
-          bookTitle: book.title,
-        });
-
-        let systemMessage = initialMessage;
-        if(chapter) {
-            systemMessage = `Let's discuss Chapter ${chapter.id}: "${chapter.title}".\n\n**Summary:**\n${chapter.summary}\n\nWhat are your thoughts on this chapter?`;
+        let systemMessage: string;
+        if (chapter) {
+          const { summary } = await getChapterSummary({
+            bookTitle: book.title,
+            chapterTitle: chapter.title,
+          });
+          systemMessage = `Let's discuss Chapter ${chapter.id}: "${chapter.title}".\n\n**Summary:**\n${summary}\n\nWhat are your thoughts on this chapter?`;
+        } else {
+          const { initialMessage } = await generateInitialMessage({
+            bookTitle: book.title,
+          });
+          systemMessage = initialMessage;
         }
-        
         setMessages([{ role: 'ai', content: systemMessage }]);
       } catch (error) {
-        console.error('Failed to get initial message', error);
+        console.error('Failed to get initial message or summary', error);
         let errorMessage = `Hello! I've read "${book.title}". What would you like to discuss?`;
         if (chapter) {
             errorMessage = `I'm ready to discuss Chapter ${chapter.id}: "${chapter.title}". What's on your mind?`;
         }
-        setMessages([
-          {
-            role: 'ai',
-            content: errorMessage,
-          },
-        ]);
+        setMessages([{ role: 'ai', content: errorMessage }]);
         toast({
           title: 'Error',
           description: 'Could not connect to the AI mentor. Please try again later.',
           variant: 'destructive',
         });
+      } finally {
+        setIsAiResponding(false);
       }
     });
   }, [book.title, chapter]);
@@ -121,10 +125,10 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
       </header>
       
       <div className="flex-grow flex flex-col min-h-0">
-        <MessageList messages={messages} isPending={isPending} isAiResponding={isAiResponding} book={book} chapter={chapter} />
+        <MessageList messages={messages} isPending={isPending || (messages.length === 0 && isAiResponding)} isAiResponding={isAiResponding} book={book} chapter={chapter} />
       </div>
 
-      <footer className="p-4">
+      <footer className="p-4 border-t">
         <div className="max-w-3xl mx-auto">
           <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <Input
@@ -167,7 +171,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
                 <h1 className="text-4xl font-bold font-headline tracking-tight">{chapter?.title || book.title}</h1>
                 <p className="mt-2 text-lg text-muted-foreground">{chapter ? `Chapter ${chapter.id}` : `by ${book.author}`}</p>
                 <p className="mt-4 max-w-2xl text-muted-foreground">
-                    {chapter ? `Select a chapter to start reading and discussing.` : `Select a chapter from the sidebar to begin your deep dive, or ask a general question about the book.`}
+                    {book.chapters.length > 0 ? `Select a chapter to start reading and discussing.` : `Ask a general question to get started.`}
                 </p>
               </div>
             )}
@@ -205,7 +209,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
               </div>
             </div>
           ))}
-          {messages.length === 1 && !isAiResponding && chapter && (
+          {messages.length === 1 && !isAiResponding && chapter && chapter.keyTakeaways.length > 0 && (
              <Accordion type="single" collapsible className="pt-4">
               <AccordionItem value="item-1">
                 <AccordionTrigger>Key Takeaways from this Chapter</AccordionTrigger>
@@ -219,7 +223,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
               </AccordionItem>
             </Accordion>
           )}
-           {messages.length === 1 && !isAiResponding && !chapter && (
+           {messages.length === 1 && !isAiResponding && !chapter && book.keyTakeaways.length > 0 && (
              <Accordion type="single" collapsible className="pt-4">
               <AccordionItem value="item-1">
                 <AccordionTrigger>Key Takeaways from the Book</AccordionTrigger>
@@ -233,7 +237,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
               </AccordionItem>
             </Accordion>
           )}
-          {isAiResponding && (
+          {isAiResponding && !isPending && messages.length > 0 && (
              <div className="flex gap-3 items-start">
                 <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
                     <AvatarFallback><Sparkles size={16} /></AvatarFallback>

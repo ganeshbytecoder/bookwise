@@ -1,3 +1,4 @@
+
 "use server";
 
 /**
@@ -12,7 +13,6 @@ import { ai } from "@/ai/genkit";
 import { z } from "genkit";
 import { googleAI } from "@genkit-ai/google-genai";
 
-// Define schema types inside the file but do not export the schemas themselves.
 const ChapterSummaryInputSchema = z.object({
   bookTitle: z.string().describe("The title of the book."),
   chapterTitle: z.string().describe("The title of the chapter."),
@@ -45,8 +45,8 @@ export async function getChapterSummary(
       inputSchema: ChapterSummaryInputSchema,
       outputSchema: ChapterSummaryOutputSchema,
     },
-    async (input) => {
-      const { output } = await prompt(input);
+    async (flowInput) => {
+      const { output } = await prompt(flowInput);
       return output!;
     }
   );

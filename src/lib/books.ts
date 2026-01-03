@@ -1,3 +1,4 @@
+
 export type Chapter = {
   id: string;
   title: string;
@@ -26,7 +27,28 @@ export const books: Book[] = [
       'The universe conspires to help you achieve your dreams.',
       'Embrace the present moment.',
     ],
-    chapters: [],
+    chapters: [
+        {
+            id: 'part1',
+            title: 'Part One',
+            summary: "Introduces Santiago, an Andalusian shepherd boy, who has a recurring dream about treasure in Egypt. He seeks guidance from a Romani woman and meets Melchizedek, the King of Salem, who encourages him to sell his flock and pursue his 'Personal Legend.'",
+            keyTakeaways: [
+                'Recurring dreams can be messages about one\'s destiny.',
+                'Making the decision to pursue your Personal Legend is the first and most crucial step.',
+                'Omens and signs guide those who are on their true path.'
+            ]
+        },
+        {
+            id: 'part2',
+            title: 'Part Two',
+            summary: "Santiago travels to Tangier, where he is robbed. He takes a job with a crystal merchant, helping him prosper by applying fresh ideas. After a year, he earns enough money to either return home or continue his journey to the pyramids.",
+            keyTakeaways: [
+                'Setbacks are part of the journey and offer learning opportunities.',
+                'Improving the lives of others can bring prosperity.',
+                'One must choose between comfort/familiarity and the pursuit of their Personal Legend.'
+            ]
+        }
+    ],
   },
   {
     id: 'sapiens',
@@ -39,7 +61,28 @@ export const books: Book[] = [
       'The Agricultural Revolution was "history\'s biggest fraud."',
       'The Scientific Revolution was built on the willingness to admit ignorance.',
     ],
-    chapters: [],
+    chapters: [
+         {
+            id: 'ch1',
+            title: 'An Animal of No Significance',
+            summary: "Explores the state of the world millions of years ago, when several human species coexisted. It discusses the timeline of human evolution and how Homo sapiens were initially an insignificant species in the middle of the food chain.",
+            keyTakeaways: [
+                'For most of history, multiple human species existed simultaneously.',
+                'Homo sapiens\' initial impact on the ecosystem was minimal.',
+                'Mastery of fire was a key turning point, providing light, warmth, and a way to cook food.'
+            ]
+        },
+        {
+            id: 'ch5',
+            title: 'History\'s Biggest Fraud',
+            summary: "Argues that the Agricultural Revolution, while enabling population growth, was a trap. It led to harder work, a less nutritious diet, more disease, and social hierarchies for the average person compared to their forager ancestors.",
+            keyTakeaways: [
+                'The shift to agriculture led to a worse quality of life for most individuals.',
+                'Population growth became an imperative that could not be reversed.',
+                'The concept of private property and a future-oriented mindset emerged from agriculture.'
+            ]
+        }
+    ],
   },
   {
     id: 'atomic-habits',

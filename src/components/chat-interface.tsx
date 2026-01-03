@@ -169,6 +169,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
   }, [messages, isPending, isAiResponding]);
 
   const showWelcome = messages.length === 0 && !isPending;
+  const showContext = messages.length > 0 && !isAiResponding;
 
   return (
     <ScrollArea className="flex-grow" viewportRef={scrollRef}>
@@ -219,7 +220,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
               </div>
             </div>
           ))}
-          {messages.length === 1 && !isAiResponding && (
+          {showContext && (
             <div className="pt-4 space-y-2">
               {chapter?.summary && (
                 <Accordion type="single" collapsible>

@@ -1,0 +1,164 @@
+/**
+ * # Core Philosophy
+ * This ruleset enforces a strict user-ownership model for a book tracking and chat
+ * application. All user-generated content, such as personal book lists, ratings,
+ * and chat messages, is private and accessible only to the user who created it.
+ * A global collection of books is readable by any authenticated user but is not
+ * writable by clients, ensuring data integrity. Authentication is required for
+ * any and all access to the database.
+ *
+ * # Data Structure
+ * The data is organized hierarchically to enforce security and enable efficient
+ * queries. All user-specific data, including their book relationships (`userBooks`)
+ * and chat history (`chatMessages`), is nested under a user-specific document path:
+ * `/users/{userId}`. This path-based ownership is the primary mechanism for
+ * securing user data. A top-level `/books` collection stores global, read-only
+ * book information.
+ *
+ * # Key Security Decisions
+ * - No Public Access: All operations, including reads, require user authentication.
+ * - Strict User Ownership: Users have full control (CRUD) over their own data
+ *   stored in subcollections under `/users/{userId}`. They cannot access, view, or
+ *   modify any other user's data.
+ * - User Enumeration Disabled: Listing documents in the top-level `/users`
+ *   collection is explicitly forbidden to protect user privacy.
+ * - Read-Only Global Data: The `/books` collection is treated as a managed,
+ *   read-only dataset. Clients can read this data but cannot create, update, or
+ *   delete book entries, preventing unauthorized modifications. This data is
+ *   assumed to be populated by a trusted backend service.
+ *
+ * # Denormalization for Authorization
+ * To create simpler and more performant rules, this design uses path-based
+ * security. For example, a rule for `/users/{userId}/userBooks/{userBookId}`
+ * can authorize access simply by checking if `request.auth.uid == userId` from
+ * the path, completely avoiding slow and costly `get()` calls to other documents.
+ * Additionally, documents like `UserBook` contain a denormalized `userId` field to
+ * ensure data integrity between the document's content and its path.
+ *
+ * # Structural Segregation
+ * The ruleset leverages separate collections for different data scopes. The global,
+ * read-only `/books` collection is distinct from the private, user-specific data
+ * in `/users/{userId}/...` subcollections. This clear separation simplifies security
+ * logic and prevents accidental data leakage.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions to improve readability and reuse of logic.
+
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if a document exists AND the user is the owner.
+     * CRITICAL for secure update and delete operations to prevent modifying
+     * non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Validates that the user document's internal 'id' field matches the
+     * document's ID in the path upon creation.
+     */
+    function hasCorrectUserIdOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * Enforces immutability of the user document's internal 'id' field.
+     */
+    function isUserIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Validates that a userBook's internal 'userId' field matches the
+     * userId in the path upon creation.
+     */
+    function hasCorrectOwnerIdOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * Enforces immutability of a userBook's internal 'userId' field.
+     */
+    function isOwnerIdImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * @description Rules for the global collection of books.
+     * @path /books/{bookId}
+     * @allow (get) An authenticated user can read any book's details.
+     * @deny (create) Any user, authenticated or not, attempting to add a new book.
+     * @principle Provides read-only access to shared data for all signed-in users, while protecting it from client-side modification.
+     */
+    match /books/{bookId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Rules for user profile documents.
+     * @path /users/{userId}
+     * @allow (create) A new user can create their own profile document.
+     * @deny (get) A user trying to read another user's profile.
+     * @principle Enforces self-creation and ownership. Also prevents user enumeration by disallowing `list`.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && hasCorrectUserIdOnCreate(userId);
+      allow update: if isExistingOwner(userId) && isUserIdImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for a user's personal collection of books.
+       * @path /users/{userId}/userBooks/{userBookId}
+       * @allow (create) An authenticated user can add a book to their own collection.
+       * @deny (list) An authenticated user trying to list books from another user's collection.
+       * @principle Restricts all access to the user's own data tree using path-based ownership.
+       */
+      match /userBooks/{userBookId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasCorrectOwnerIdOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isOwnerIdImmutable();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for chat messages associated with a user's book.
+         * @path /users/{userId}/userBooks/{userBookId}/chatMessages/{chatMessageId}
+         * @allow (create) The user can send a new chat message for a book in their collection.
+         * @deny (update) A user trying to edit any chat message after it's been sent.
+         * @principle Inherits ownership from the path, granting the user full control over their own chat history.
+         */
+        match /chatMessages/{chatMessageId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+  }
+}

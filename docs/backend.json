@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the BookWise AI application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "userName": {
+          "type": "string",
+          "description": "The name of the user account."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "userName",
+        "createdAt"
+      ]
+    },
+    "Book": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Book",
+      "type": "object",
+      "description": "Represents a book in the user's library.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the book."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the book."
+        },
+        "author": {
+          "type": "string",
+          "description": "Author of the book."
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "URL of the book's cover image.",
+          "format": "uri"
+        },
+        "summary": {
+          "type": "string",
+          "description": "A short summary of the book."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "author",
+        "coverImage"
+      ]
+    },
+    "UserBook": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserBook",
+      "type": "object",
+      "description": "Represents a user's relationship to a book, including their 'want to read' status and rating.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for this user-book relationship."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserBook)"
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Reference to Book. (Relationship: Book 1:N UserBook)"
+        },
+        "wantToRead": {
+          "type": "boolean",
+          "description": "Indicates whether the user wants to read the book."
+        },
+        "rating": {
+          "type": "number",
+          "description": "User's rating of the book (e.g., on a scale of 1-5).",
+          "format": "number"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "bookId",
+        "wantToRead"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a message in the chat interface between the user and the AI Book Mentor for a specific book.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat message."
+        },
+        "userBookId": {
+          "type": "string",
+          "description": "Reference to UserBook. (Relationship: UserBook 1:N ChatMessage)"
+        },
+        "sender": {
+          "type": "string",
+          "description": "Indicates who sent the message (e.g., 'user' or 'ai')."
+        },
+        "message": {
+          "type": "string",
+          "description": "The text content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userBookId",
+        "sender",
+        "message",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Requires authentication. Allows users to only access their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/books/{bookId}",
+        "definition": {
+          "entityName": "Book",
+          "schema": {
+            "$ref": "#/backend/entities/Book"
+          },
+          "description": "Stores book information. Requires authentication.",
+          "params": [
+            {
+              "name": "bookId",
+              "description": "The unique identifier for the book."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/userBooks/{userBookId}",
+        "definition": {
+          "entityName": "UserBook",
+          "schema": {
+            "$ref": "#/backend/entities/UserBook"
+          },
+          "description": "Stores the relationships between users and books, including 'want to read' status and rating. This path establishes ownership and simplifies security rules. Requires authentication. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "userBookId",
+              "description": "The unique identifier for the user-book relationship."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/userBooks/{userBookId}/chatMessages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages between the user and the AI Book Mentor for a specific book. Path based ownership enables simpler rules. Requires authentication. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "userBookId",
+              "description": "The unique identifier for the user-book relationship."
+            },
+            {
+              "name": "chatMessageId",
+              "description": "The unique identifier for the chat message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the BookWise AI application, focusing on user-specific book collections and AI-driven chat interactions. It emphasizes authorization independence and efficient data retrieval.  Authorization Independence is achieved via path-based ownership for the `users/{userId}/userBooks/{userBookId}` collection.  This allows security rules to be written such that access is granted based on the `userId` without requiring a `get()` on a parent document. All collections are secured with rules that validate the `request.auth.uid` matches the `userId` if applicable. All collection require authentication. Segregation of data is used to ensure that no public access is required, and all access must come from authenticated users. QAPs are enabled via the path-based ownership of `userBooks` and `chatMessages`. This allows listing of all UserBooks that belong to the user, and all ChatMessage that belongs to the UserBook and User."
+  }
+}

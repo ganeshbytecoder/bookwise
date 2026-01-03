@@ -89,7 +89,7 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
         bookTitle: book.title,
         chapterTitle: chapter?.title,
         userMessage: userMessage,
-        messageHistory: newMessages,
+        messageHistory: newMessages.map(m => ({ role: m.role === 'ai' ? 'model' : 'user', content: m.content })),
       });
       setMessages((prev) => [...prev, { role: 'ai', content: aiResponse }]);
     } catch (error) {
@@ -124,7 +124,7 @@ export function ChatInterface({ book, chapter }: { book: Book, chapter?: Chapter
       </div>
 
       <footer className="p-4 border-t">
-        <div className="mx-auto">
+        <div className="mx-auto w-full">
           <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <Input
               value={input}
@@ -159,7 +159,7 @@ function MessageList({ messages, isPending, isAiResponding, book, chapter }: { m
 
   return (
     <ScrollArea className="flex-grow" viewportRef={scrollRef}>
-        <div className="p-4 space-y-6 mx-auto w-full">
+        <div className="p-4 space-y-6 w-full">
             {showWelcome && (
               <div className="text-center pt-16 flex flex-col items-center">
                 <BookOpen size={48} className="text-primary mb-4" />

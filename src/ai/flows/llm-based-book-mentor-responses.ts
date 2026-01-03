@@ -26,48 +26,36 @@ export type LLMBasedBookMentorOutput = {
   aiResponse: string;
 };
 
-export async function getLLMBasedBookMentorResponse(
-  input: LLMBasedBookMentorInput
-): Promise<LLMBasedBookMentorOutput> {
-  const LLMBasedBookMentorInputSchema = z.object({
-    bookTitle: z.string().describe('The title of the book being discussed.'),
-    chapterTitle: z
-      .string()
-      .optional()
-      .describe('The title of the specific chapter being discussed.'),
-    userMessage: z
-      .string()
-      .describe('The user’s message in the chat interface.'),
-    messageHistory: z
-      .array(
-        z.object({
-          role: z.enum(['user', 'ai']),
-          content: z.string(),
-          isUser: z.boolean(),
-        })
-      )
-      .describe('The message history of the chat interface.'),
-  });
+const LLMBasedBookMentorInputSchema = z.object({
+  bookTitle: z.string().describe('The title of the book being discussed.'),
+  chapterTitle: z
+    .string()
+    .optional()
+    .describe('The title of the specific chapter being discussed.'),
+  userMessage: z.string().describe('The user’s message in the chat interface.'),
+  messageHistory: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'ai']),
+        content: z.string(),
+        isUser: z.boolean(),
+      })
+    )
+    .describe('The message history of the chat interface.'),
+});
 
-  const LLMBasedBookMentorOutputSchema = z.object({
-    aiResponse: z
-      .string()
-      .describe('The AI Book Mentor’s response to the user message.'),
-  });
+const LLMBasedBookMentorOutputSchema = z.object({
+  aiResponse: z
+    .string()
+    .describe('The AI Book Mentor’s response to the user message.'),
+});
 
-  const llmBasedBookMentorFlow = ai.defineFlow(
-    {
-      name: 'llmBasedBookMentorFlow',
-      inputSchema: LLMBasedBookMentorInputSchema,
-      outputSchema: LLMBasedBookMentorOutputSchema,
-    },
-    async flowInput => {
-      const prompt = ai.definePrompt({
-        name: 'llmBasedBookMentorPrompt',
-        input: {schema: LLMBasedBookMentorInputSchema},
-        output: {schema: LLMBasedBookMentorOutputSchema},
-        model: googleAI('gemini-1.5-flash'),
-        prompt: `You are an AI Book Mentor. Your role is to provide insightful and engaging responses to a user discussing a book.
+const llmBasedBookMentorPrompt = ai.definePrompt({
+  name: 'llmBasedBookMentorPrompt',
+  input: {schema: LLMBasedBookMentorInputSchema},
+  output: {schema: LLMBasedBookMentorOutputSchema},
+  model: googleAI('gemini-1.5-flash'),
+  prompt: `You are an AI Book Mentor. Your role is to provide insightful and engaging responses to a user discussing a book.
 
 Book Title: {{{bookTitle}}}
 {{#if chapterTitle}}
@@ -86,15 +74,25 @@ AI: {{{this.content}}}
 Based on the book, chapter context, and conversation history, provide a helpful and encouraging response to the user's last message:
 User: {{{userMessage}}}
 AI:`,
-      });
+});
 
-      const {output} = await prompt(flowInput);
-      return output!;
-    }
-  );
+const llmBasedBookMentorFlow = ai.defineFlow(
+  {
+    name: 'llmBasedBookMentorFlow',
+    inputSchema: LLMBasedBookMentorInputSchema,
+    outputSchema: LLMBasedBookMentorOutputSchema,
+  },
+  async flowInput => {
+    const {output} = await llmBasedBookMentorPrompt(flowInput);
+    return output!;
+  }
+);
 
+
+export async function getLLMBasedBookMentorResponse(
+  input: LLMBasedBookMentorInput
+): Promise<LLMBasedBookMentorOutput> {
   const historyWithIsUser = input.messageHistory.map(m => ({ ...m, isUser: m.role === 'user' }));
-
 
   return llmBasedBookMentorFlow({...input, messageHistory: historyWithIsUser });
 }

@@ -14,7 +14,7 @@ import {googleAI} from '@genkit-ai/google-genai';
 
 const LLMBasedBookMentorInputSchema = z.object({
   bookTitle: z.string().describe('The title of the book being discussed.'),
-  userMessage: z.string().describe('The user\u2019s message in the chat interface.'),
+  userMessage: z.string().describe('The user’s message in the chat interface.'),
   messageHistory: z.array(z.object({
     role: z.enum(['user', 'ai']),
     content: z.string(),
@@ -23,7 +23,7 @@ const LLMBasedBookMentorInputSchema = z.object({
 export type LLMBasedBookMentorInput = z.infer<typeof LLMBasedBookMentorInputSchema>;
 
 const LLMBasedBookMentorOutputSchema = z.object({
-  aiResponse: z.string().describe('The AI Book Mentor\u2019s response to the user message.'),
+  aiResponse: z.string().describe('The AI Book Mentor’s response to the user message.'),
 });
 export type LLMBasedBookMentorOutput = z.infer<typeof LLMBasedBookMentorOutputSchema>;
 
@@ -41,8 +41,8 @@ const prompt = ai.definePrompt({
   
   Here is the current message history of the conversation:
   {{#each messageHistory}}
-  {{#if (eq role "user")}}User: {{content}}{{/if}}
-  {{#if (eq role "ai")}}AI: {{content}}{{/if}}
+  {{#if (eq this.role "user")}}User: {{this.content}}{{/if}}
+  {{#if (eq this.role "ai")}}AI: {{this.content}}{{/if}}
   {{/each}}
 
   Based on the book title and the conversation history, respond to the user message: {{{userMessage}}}.

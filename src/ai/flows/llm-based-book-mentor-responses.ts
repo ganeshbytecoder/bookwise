@@ -41,8 +41,7 @@ const prompt = ai.definePrompt({
   
   Here is the current message history of the conversation:
   {{#each messageHistory}}
-  {{#if (eq this.role "user")}}User: {{this.content}}{{/if}}
-  {{#if (eq this.role "ai")}}AI: {{this.content}}{{/if}}
+  {{this.role}}: {{this.content}}
   {{/each}}
 
   Based on the book title and the conversation history, respond to the user message: {{{userMessage}}}.

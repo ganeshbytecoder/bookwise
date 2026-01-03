@@ -3,6 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 
+import '@/ai/dev';
+
 export const metadata: Metadata = {
   title: 'BookWise AI',
   description: 'Your personal AI-powered library and book mentor.',

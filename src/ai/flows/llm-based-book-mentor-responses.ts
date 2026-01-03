@@ -38,7 +38,6 @@ const LLMBasedBookMentorInputSchema = z.object({
       z.object({
         role: z.enum(['user', 'ai']),
         content: z.string(),
-        isUser: z.boolean(),
       })
     )
     .describe('The message history of the chat interface.'),
@@ -64,7 +63,7 @@ Chapter Focus: {{{chapterTitle}}}
 
 Conversation History:
 {{#each messageHistory}}
-{{#if this.isUser}}
+{{#if (eq this.role 'user')}}
 User: {{{this.content}}}
 {{else}}
 AI: {{{this.content}}}
@@ -92,7 +91,5 @@ const llmBasedBookMentorFlow = ai.defineFlow(
 export async function getLLMBasedBookMentorResponse(
   input: LLMBasedBookMentorInput
 ): Promise<LLMBasedBookMentorOutput> {
-  const historyWithIsUser = input.messageHistory.map(m => ({ ...m, isUser: m.role === 'user' }));
-
-  return llmBasedBookMentorFlow({...input, messageHistory: historyWithIsUser });
+  return llmBasedBookMentorFlow(input);
 }

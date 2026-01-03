@@ -12,19 +12,20 @@ import { ai } from "@/ai/genkit";
 import { z } from "genkit";
 import { googleAI } from "@genkit-ai/google-genai";
 
-
-export type ChapterSummaryInput = z.infer<typeof ChapterSummaryInputSchema>;
-export const ChapterSummaryInputSchema = z.object({
+// Define schema types inside the file but do not export the schemas themselves.
+const ChapterSummaryInputSchema = z.object({
   bookTitle: z.string().describe("The title of the book."),
   chapterTitle: z.string().describe("The title of the chapter."),
 });
+export type ChapterSummaryInput = z.infer<typeof ChapterSummaryInputSchema>;
 
-export type ChapterSummaryOutput = z.infer<typeof ChapterSummaryOutputSchema>;
-export const ChapterSummaryOutputSchema = z.object({
+const ChapterSummaryOutputSchema = z.object({
   summary: z
     .string()
     .describe("A concise summary of the specified book chapter."),
 });
+export type ChapterSummaryOutput = z.infer<typeof ChapterSummaryOutputSchema>;
+
 
 export async function getChapterSummary(
   input: ChapterSummaryInput

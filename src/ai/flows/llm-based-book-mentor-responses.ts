@@ -17,60 +17,76 @@ type Message = {
 };
 
 export type LLMBasedBookMentorInput = {
-    bookTitle: string;
-    chapterTitle?: string;
-    userMessage: string;
-    messageHistory: Message[];
+  bookTitle: string;
+  chapterTitle?: string;
+  userMessage: string;
+  messageHistory: Message[];
 };
 
 export type LLMBasedBookMentorOutput = {
-    aiResponse: string;
+  aiResponse: string;
 };
 
-export async function getLLMBasedBookMentorResponse(input: LLMBasedBookMentorInput): Promise<LLMBasedBookMentorOutput> {
+export async function getLLMBasedBookMentorResponse(
+  input: LLMBasedBookMentorInput
+): Promise<LLMBasedBookMentorOutput> {
   const LLMBasedBookMentorInputSchema = z.object({
     bookTitle: z.string().describe('The title of the book being discussed.'),
-    chapterTitle: z.string().optional().describe('The title of the specific chapter being discussed.'),
-    userMessage: z.string().describe('The user’s message in the chat interface.'),
-    messageHistory: z.array(z.object({
-      role: z.enum(['user', 'ai']),
-      content: z.string(),
-    })).describe('The message history of the chat interface.'),
+    chapterTitle: z
+      .string()
+      .optional()
+      .describe('The title of the specific chapter being discussed.'),
+    userMessage: z
+      .string()
+      .describe('The user’s message in the chat interface.'),
+    messageHistory: z
+      .array(
+        z.object({
+          role: z.enum(['user', 'ai']),
+          content: z.string(),
+        })
+      )
+      .describe('The message history of the chat interface.'),
   });
 
   const LLMBasedBookMentorOutputSchema = z.object({
-    aiResponse: z.string().describe('The AI Book Mentor’s response to the user message.'),
+    aiResponse: z
+      .string()
+      .describe('The AI Book Mentor’s response to the user message.'),
   });
-  
+
   const llmBasedBookMentorFlow = ai.defineFlow(
     {
       name: 'llmBasedBookMentorFlow',
       inputSchema: LLMBasedBookMentorInputSchema,
       outputSchema: LLMBasedBookMentorOutputSchema,
     },
-    async (flowInput) => {
-        const prompt = ai.definePrompt({
-          name: 'llmBasedBookMentorPrompt',
-          input: {schema: LLMBasedBookMentorInputSchema},
-          output: {schema: LLMBasedBookMentorOutputSchema},
-          model: googleAI('gemini-1.5-flash'),
-          prompt: `You are an AI Book Mentor, designed to provide insightful and engaging responses in a chat interface with a user who is discussing a specific book.
-The book being discussed is: {{{bookTitle}}}.
+    async flowInput => {
+      const prompt = ai.definePrompt({
+        name: 'llmBasedBookMentorPrompt',
+        input: {schema: LLMBasedBookMentorInputSchema},
+        output: {schema: LLMBasedBookMentorOutputSchema},
+        model: googleAI('gemini-1.5-flash'),
+        prompt: `You are an AI Book Mentor. Your role is to provide insightful and engaging responses to a user discussing a book.
+
+Book Title: {{{bookTitle}}}
 {{#if chapterTitle}}
-The user is currently focused on the chapter titled: "{{{chapterTitle}}}". Your response should be primarily focused on this chapter.
+Chapter Focus: {{{chapterTitle}}}
 {{/if}}
 
-Here is the current message history of the conversation:
+Conversation History:
 {{#each messageHistory}}
-{{this.role}}: {{this.content}}
+{{#if (eq this.role 'user')}}
+User: {{{this.content}}}
+{{else}}
+AI: {{{this.content}}}
+{{/if}}
 {{/each}}
 
-Based on the book title, chapter context, and the conversation history, respond to the user message: {{{userMessage}}}.
-Your response should be contextually relevant, helpful, and encouraging, as if you are a mentor guiding the user through the book.
-Consider offering insights, asking thought-provoking questions, or suggesting further exploration of specific topics within the book or chapter.
-Keep the responses concise and engaging.
-`,
-        });
+Based on the book, chapter context, and conversation history, provide a helpful and encouraging response to the user's last message:
+User: {{{userMessage}}}
+AI:`,
+      });
 
       const {output} = await prompt(flowInput);
       return output!;
